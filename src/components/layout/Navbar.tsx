@@ -105,7 +105,7 @@ export function Navbar() {
         className={`${headerClass} transition-all duration-300 h-16 md:h-20 flex items-center border-b border-sky-100/70`}
       >
         <div
-          className="absolute inset-x-0 top-0 h-[2px] bg-linear-to-r from-red-600/80 via-amber-400/90 to-red-600/80 pointer-events-none"
+          className="absolute inset-x-0 top-0 h-0.5 bg-linear-to-r from-red-600/80 via-amber-400/90 to-red-600/80 pointer-events-none"
           aria-hidden="true"
         />
         <div className="container mx-auto px-6 md:px-12 flex items-center justify-between">

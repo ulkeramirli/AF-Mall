@@ -5,9 +5,5 @@ export const dynamic = 'force-dynamic'
 
 export default async function AdminEventsPage() {
   const db = await getDb()
-  const events = db.events || []
-
-  return (
-    <EventsManager initialEvents={events} />
-  )
+  return <EventsManager initialEvents={db.events || []} />
 }

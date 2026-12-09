@@ -54,36 +54,77 @@
   "stores": [
     {
       "id": "1",
-      "name": "Zara",
-      "slug": "zara",
+      "name": "Lookshop",
+      "slug": "lookshop",
       "categoryId": "1",
       "floor": "1",
-      "location": "1A",
-      "description": "Trendy fashion for men and women.",
+      "location": "",
+      "description": "• Sənin ideal obrazın buradadır ✨ Hər gün üçün hazır dəstlər və yeni trendlər.\r\n• Dəbli obrazları sənin üçün seçirik. Hər həftə yeniliklər.\r\n• İlk baxışdan sevəcəyin tərz",
       "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/fd/Zara_Logo.svg/1000px-Zara_Logo.svg.png",
-      "image": "https://images.unsplash.com/photo-1567401893414-76b7b1e5a7a5?w=1200&h=600&fit=crop"
+      "image": "https://images.unsplash.com/photo-1567401893414-76b7b1e5a7a5?w=1200&h=600&fit=crop",
+      "isPremium": true,
+      "phone": "(+994) 51-746-74-44",
+      "hours": "10:00 - 20:00",
+      "instagram": "https://www.instagram.com/lookshop_az/",
+      "tiktok": "https://www.tiktok.com/@lookshop_az"
     },
     {
       "id": "5",
-      "name": "Sephora",
-      "slug": "sephora",
-      "categoryId": "4",
+      "name": "MobiTek",
+      "slug": "mobitek",
+      "categoryId": "3",
       "floor": "1",
       "location": "1D",
       "description": "Discover the latest in beauty.",
-      "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/63/Sephora_logo.svg/1280px-Sephora_logo.svg.png",
-      "image": "https://images.unsplash.com/photo-1571781926291-c477ebfd024b?w=1200&h=600&fit=crop"
+      "image": "https://images.unsplash.com/photo-1571781926291-c477ebfd024b?w=1200&h=600&fit=crop",
+      "isPremium": false,
+      "phone": "(+994) 99-190-00-00",
+      "hours": "11:00 - 20:00"
     },
     {
       "id": "6",
-      "name": "Nike",
-      "slug": "nike",
-      "categoryId": "6",
-      "floor": "2",
-      "location": "2A",
-      "description": "Sportswear and athletic footwear.",
+      "name": "Lala boutique",
+      "slug": "lala-boutique",
+      "categoryId": "1",
+      "floor": "1",
+      "location": "",
+      "description": "z",
       "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a6/Logo_NIKE.svg/1200px-Logo_NIKE.svg.png",
-      "image": "https://images.unsplash.com/photo-1552346154-21d32810baa3?w=1200&h=600&fit=crop"
+      "image": "https://images.unsplash.com/photo-1552346154-21d32810baa3?w=1200&h=600&fit=crop",
+      "isPremium": false,
+      "phone": "(+994) 10-319-31-12",
+      "hours": "10:00 - 20:00"
+    },
+    {
+      "id": "1796625382955",
+      "name": "Luxury electronics",
+      "slug": "luxury-electronics",
+      "categoryId": "3",
+      "floor": "1",
+      "location": "1A",
+      "description": "Electronics shop",
+      "image": "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=1200&h=600&fit=crop",
+      "isPremium": true,
+      "phone": "(+994) 51-600-33-33",
+      "hours": "10:00 - 21:00",
+      "instagram": "https://www.instagram.com/luxuryelectronics___/",
+      "tiktok": "https://www.tiktok.com/@luxuryelectronics_",
+      "logo": "/uploads/1796625438816-luxury.jpg"
+    },
+    {
+      "id": "1796625871137",
+      "name": "Nothing flat",
+      "slug": "nothing-flat",
+      "categoryId": "1",
+      "floor": "1",
+      "location": "1A",
+      "description": "closes",
+      "image": "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=1200&h=600&fit=crop",
+      "isPremium": false,
+      "phone": "(+994) 50-880-08-85",
+      "hours": "10:00 - 20:00",
+      "instagram": "https://www.instagram.com/nothing.flat/",
+      "tiktok": "https://www.tiktok.com/@nothingflat"
     }
   ],
   "events": [
@@ -106,92 +147,7 @@
       "location": "North Wing"
     }
   ],
-  "vacancies": [
-    {
-      "id": "1",
-      "storeName": "Zara",
-      "position": "Satış Məsləhətçisi (Sales Assistant)",
-      "type": "Full-time",
-      "status": "Active",
-      "postedDate": "2026-10-15",
-      "salary": "750 - 950 AZN + Bonus",
-      "department": "Moda & Pərakəndə Satış",
-      "experienceLevel": "1-3 il təcrübə",
-      "description": "Zara AF Mall filialı üçün enerjili, müştəriyönümlü və dəb trendlərini yaxından izləyən satış məsləhətçiləri axtarılır.",
-      "responsibilities": [
-        "Müştəriləri gülərüz qarşılamaq və onlara peşəkar stil məsləhətləri vermək",
-        "Mağaza daxilində malların səliqəli yerləşdirilməsini və vizual standartları qorumaq",
-        "Kassa əməliyyatlarını və məhsul qəbulu prosesini təlimatlara uyğun icra etmək"
-      ],
-      "requirements": [
-        "Azərbaycan və rus dillərində səlis danışıq qabiliyyəti (ingilis dili üstünlükdür)",
-        "Satış və müştəri xidməti sahəsində minimum 1 il iş təcrübəsi",
-        "Komandada işləmək bacarığı, məsuliyyətlilik və ünsiyyətcillik"
-      ]
-    },
-    {
-      "id": "2",
-      "storeName": "AF Mall Management",
-      "position": "Mühafizə Əməkdaşı (Security Officer)",
-      "type": "Shift",
-      "status": "Active",
-      "postedDate": "2026-10-20",
-      "salary": "700 - 850 AZN",
-      "department": "Təhlükəsizlik & Əməliyyat",
-      "experienceLevel": "1+ il və ya Hərbi xidmət",
-      "description": "AF Mall ticarət mərkəzinin 24/7 təhlükəsizlik və nizam-intizamının təmin olunması üçün mühafizə əməkdaşları tələb olunur.",
-      "responsibilities": [
-        "Ticarət mərkəzinin giriş-çıxış və ümumi zonalarında ictimai asayişi qorumaq",
-        "Kamera və videomüşahidə sistemlərinin nəzarətində iştirak etmək",
-        "Ziyarətçilərə zəruri hallarda yönləndirmə və köməklik göstərmək"
-      ],
-      "requirements": [
-        "Həqiqi hərbi xidmət keçmiş olmaq",
-        "Fiziki cəhətdən sağlam, diqqətli və intizamlı olmaq",
-        "Oxşar və ya mühafizə sahəsində iş təcrübəsi arzuolunandır"
-      ]
-    },
-    {
-      "id": "3",
-      "storeName": "AF Mall Management",
-      "position": "Müştəri Xidmətləri & Receptsiya Meneceri",
-      "type": "Full-time",
-      "status": "Active",
-      "postedDate": "2026-10-22",
-      "salary": "900 - 1,200 AZN",
-      "department": "Qonaq Xidmətləri (Guest Relations)",
-      "experienceLevel": "2+ il təcrübə",
-      "description": "Mall ziyarətçilərinin məlumatlandırılması, rəy və təkliflərin qəbulu, V.I.P qonaqların qarşılanması üzrə menecer vəzifəsi.",
-      "responsibilities": [
-        "Məlumat masasında ziyarətçilərin suallarını operativ cavablandırmaq",
-        "Mall aksiyaları və loyallıq proqramları haqqında məlumat vermək",
-        "Rəy və sorğuları qeydiyyata alaraq rəhbərliyə təqdim etmək"
-      ],
-      "requirements": [
-        "Ali təhsil, yüksək nitq mədəniyyəti",
-        "Azərbaycan, rus və ingilis dillərini mükəmməl bilmək",
-        "Müştəri məmnuniyyəti sahəsində ən azı 2 il təcrübə"
-      ]
-    },
-    {
-      "id": "4",
-      "storeName": "Apple Store",
-      "position": "Genius Bar Texniki Mütəxəssis",
-      "type": "Full-time",
-      "status": "Closed",
-      "postedDate": "2026-08-20",
-      "salary": "1,200 - 1,600 AZN",
-      "department": "Texniki Dəstək",
-      "experienceLevel": "2+ il Apple cihazları",
-      "description": "Apple cihazlarının diaqnostikası və servis dəstəyi.",
-      "responsibilities": [
-        "Müştəri cihazlarının texniki yoxlanışı və nasazlıqların aradan qaldırılması"
-      ],
-      "requirements": [
-        "Apple sertifikatları və ya təmir təcrübəsi"
-      ]
-    }
-  ],
+  "vacancies": [],
   "premises": [
     {
       "id": "P101",
@@ -387,7 +343,7 @@
   "admin": {
     "email": "admin@afmall.az",
     "password": "password123",
-    "name": "Admin Director",
+    "name": "AF Mall Admin",
     "role": "Superadmin",
     "avatar": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200&h=200&fit=crop"
   },
@@ -397,7 +353,7 @@
     "phone": "+994 12 404 00 00",
     "email": "info@afmall.az",
     "address": "Samad Vurgun 34, Baku, Azerbaijan",
-    "workingHours": "10:00 - 22:00 (Daily)",
+    "workingHours": "08:00 - 22:00 ",
     "announcement": {
       "enabled": true,
       "text": "Xoş gəlmisiniz! Welcome to AF Mall — Baku's premier shopping and leisure destination.",
@@ -405,6 +361,181 @@
     }
   },
   "activityLogs": [
+    {
+      "id": "act-1796628638232",
+      "action": "Vacancy Deleted",
+      "description": "Vacancy \"Genius Bar Texniki Mütəxəssis\" removed",
+      "user": "Superadmin",
+      "timestamp": "2026-12-07T07:30:38.232Z"
+    },
+    {
+      "id": "act-1796628634302",
+      "action": "Vacancy Deleted",
+      "description": "Vacancy \"Müştəri Xidmətləri & Receptsiya Meneceri\" removed",
+      "user": "Superadmin",
+      "timestamp": "2026-12-07T07:30:34.302Z"
+    },
+    {
+      "id": "act-1796628631256",
+      "action": "Vacancy Deleted",
+      "description": "Vacancy \"Mühafizə Əməkdaşı (Security Officer)\" removed",
+      "user": "Superadmin",
+      "timestamp": "2026-12-07T07:30:31.256Z"
+    },
+    {
+      "id": "act-1796628627158",
+      "action": "Vacancy Deleted",
+      "description": "Vacancy \"Satış Məsləhətçisi (Sales Assistant)\" removed",
+      "user": "Superadmin",
+      "timestamp": "2026-12-07T07:30:27.158Z"
+    },
+    {
+      "id": "act-1796626242417",
+      "action": "Store Updated",
+      "description": "Store \"Nothing flat\" details updated",
+      "user": "Superadmin",
+      "timestamp": "2026-12-07T06:50:42.417Z"
+    },
+    {
+      "id": "act-1796626146602",
+      "action": "Store Updated",
+      "description": "Store \"Luxury electronics\" details updated",
+      "user": "Superadmin",
+      "timestamp": "2026-12-07T06:49:06.602Z"
+    },
+    {
+      "id": "act-1796626025701",
+      "action": "Store Updated",
+      "description": "Store \"Lala boutique\" details updated",
+      "user": "Superadmin",
+      "timestamp": "2026-12-07T06:47:05.701Z"
+    },
+    {
+      "id": "act-1796625983869",
+      "action": "Store Updated",
+      "description": "Store \"MobiTek\" details updated",
+      "user": "Superadmin",
+      "timestamp": "2026-12-07T06:46:23.869Z"
+    },
+    {
+      "id": "act-1796625936806",
+      "action": "Store Updated",
+      "description": "Store \"Lookshop\" details updated",
+      "user": "Superadmin",
+      "timestamp": "2026-12-07T06:45:36.806Z"
+    },
+    {
+      "id": "act-1796625871141",
+      "action": "Store Added",
+      "description": "Store \"Nothing flat\" registered on floor 1",
+      "user": "Superadmin",
+      "timestamp": "2026-12-07T06:44:31.141Z"
+    },
+    {
+      "id": "act-1796625445891",
+      "action": "Store Updated",
+      "description": "Store \"Luxury electronics\" details updated",
+      "user": "Superadmin",
+      "timestamp": "2026-12-07T06:37:25.891Z"
+    },
+    {
+      "id": "act-1796625382957",
+      "action": "Store Added",
+      "description": "Store \"Luxury electronics\" registered on floor 1",
+      "user": "Superadmin",
+      "timestamp": "2026-12-07T06:36:22.957Z"
+    },
+    {
+      "id": "act-1796624428716",
+      "action": "Store Updated",
+      "description": "Store \"Lala boutique\" details updated",
+      "user": "Superadmin",
+      "timestamp": "2026-12-07T06:20:28.716Z"
+    },
+    {
+      "id": "act-1796624235279",
+      "action": "Store Updated",
+      "description": "Store \"MobiTek\" details updated",
+      "user": "Superadmin",
+      "timestamp": "2026-12-07T06:17:15.279Z"
+    },
+    {
+      "id": "act-1796623152089",
+      "action": "Admin Login",
+      "description": "Admin signed into dashboard (admin@afmall.az)",
+      "user": "AF Mall Admin",
+      "timestamp": "2026-12-07T05:59:12.089Z"
+    },
+    {
+      "id": "act-1795612042476",
+      "action": "Store Updated",
+      "description": "Store \"Lookshop\" details updated",
+      "user": "Superadmin",
+      "timestamp": "2026-11-25T13:07:22.476Z"
+    },
+    {
+      "id": "act-1795610252180",
+      "action": "Store Updated",
+      "description": "Store \"Lookshop\" details updated",
+      "user": "Superadmin",
+      "timestamp": "2026-11-25T12:37:32.180Z"
+    },
+    {
+      "id": "act-1795609885967",
+      "action": "Store Updated",
+      "description": "Store \"Lookshop\" details updated",
+      "user": "Superadmin",
+      "timestamp": "2026-11-25T12:31:25.967Z"
+    },
+    {
+      "id": "act-1795607566348",
+      "action": "Store Updated",
+      "description": "Store \"Lookshop\" details updated",
+      "user": "Superadmin",
+      "timestamp": "2026-11-25T11:52:46.348Z"
+    },
+    {
+      "id": "act-1795600068361",
+      "action": "Security Updated",
+      "description": "Admin credentials updated",
+      "user": "AF Mall Admin",
+      "timestamp": "2026-11-25T09:47:48.361Z"
+    },
+    {
+      "id": "act-1795600033434",
+      "action": "Admin Login",
+      "description": "Admin signed into dashboard (afmall833@gmail.com)",
+      "user": "AF Mall Admin",
+      "timestamp": "2026-11-25T09:47:13.434Z"
+    },
+    {
+      "id": "act-1795599899028",
+      "action": "Mall Info Updated",
+      "description": "Mall general contact & announcements updated",
+      "user": "Superadmin",
+      "timestamp": "2026-11-25T09:44:59.028Z"
+    },
+    {
+      "id": "act-1795599803857",
+      "action": "Security Updated",
+      "description": "Admin credentials updated",
+      "user": "AF Mall Admin",
+      "timestamp": "2026-11-25T09:43:23.857Z"
+    },
+    {
+      "id": "act-1795599608236",
+      "action": "Admin Login",
+      "description": "Admin signed into dashboard (admin@afmall.az)",
+      "user": "Admin Director",
+      "timestamp": "2026-11-25T09:40:08.236Z"
+    },
+    {
+      "id": "act-1793783438385",
+      "action": "Admin Login",
+      "description": "Admin signed into dashboard (admin@afmall.az)",
+      "user": "Admin Director",
+      "timestamp": "2026-11-04T09:10:38.385Z"
+    },
     {
       "id": "act-1793102018323",
       "action": "Admin Login",

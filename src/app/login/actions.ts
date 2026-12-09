@@ -4,8 +4,8 @@ import { redirect } from 'next/navigation'
 import { loginAdmin, logoutAdmin, updateAdminCredentials } from '@/lib/auth'
 
 export async function authenticate(
-  prevState: string | null,
-  formData: FormData,
+  _prevState: string | null,
+  formData: FormData
 ): Promise<string | null> {
   const email = formData.get('email')?.toString() || ''
   const password = formData.get('password')?.toString() || ''
@@ -15,7 +15,6 @@ export async function authenticate(
   }
 
   const result = await loginAdmin(email, password)
-
   if (!result.success) {
     return result.error || 'Giriş uğursuz oldu. / Invalid credentials.'
   }
@@ -29,24 +28,18 @@ export async function handleLogout() {
 }
 
 export async function handleUpdateSecurity(
-  prevState: { success?: boolean; error?: string } | null,
+  _prevState: { success?: boolean; error?: string } | null,
   formData: FormData
 ) {
   const currentPassword = formData.get('currentPassword')?.toString() || ''
-  const newEmail = formData.get('newEmail')?.toString() || undefined
-  const newPassword = formData.get('newPassword')?.toString() || undefined
-  const newName = formData.get('newName')?.toString() || undefined
-
   if (!currentPassword) {
     return { error: 'Təsdiq üçün hazırkı şifrəni daxil edin! / Current password required.' }
   }
 
-  const res = await updateAdminCredentials({
+  return updateAdminCredentials({
     currentPassword,
-    newEmail,
-    newPassword,
-    newName
+    newEmail: formData.get('newEmail')?.toString() || undefined,
+    newPassword: formData.get('newPassword')?.toString() || undefined,
+    newName: formData.get('newName')?.toString() || undefined,
   })
-
-  return res
 }

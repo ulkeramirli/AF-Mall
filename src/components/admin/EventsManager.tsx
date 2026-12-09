@@ -2,15 +2,13 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { Calendar, Plus, Search, Edit3, Trash2, X, MapPin, Clock, Image as ImageIcon } from 'lucide-react'
+import { Calendar, Plus, Search, Edit3, Trash2, X, MapPin, Image as ImageIcon } from 'lucide-react'
 import { addEvent, updateEvent, deleteEvent } from '@/lib/actions'
+import { getErrorMessage } from '@/lib/helpers'
 import { Event as MallEvent } from '@/types'
+import { ImageUploadInput } from '@/components/ui/ImageUploadInput'
 
-export function EventsManager({
-  initialEvents
-}: {
-  initialEvents: MallEvent[];
-}) {
+export function EventsManager({ initialEvents }: { initialEvents: MallEvent[] }) {
   const router = useRouter()
   const [search, setSearch] = useState('')
   const [isModalOpen, setIsModalOpen] = useState(false)
@@ -18,10 +16,11 @@ export function EventsManager({
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  const filtered = initialEvents.filter(e =>
-    e.title.toLowerCase().includes(search.toLowerCase()) ||
-    (e.location && e.location.toLowerCase().includes(search.toLowerCase())) ||
-    (e.description && e.description.toLowerCase().includes(search.toLowerCase()))
+  const filtered = initialEvents.filter(
+    e =>
+      e.title.toLowerCase().includes(search.toLowerCase()) ||
+      (e.location && e.location.toLowerCase().includes(search.toLowerCase())) ||
+      (e.description && e.description.toLowerCase().includes(search.toLowerCase()))
   )
 
   const handleOpenAdd = () => {
@@ -40,9 +39,10 @@ export function EventsManager({
     if (!confirm(`"${evt.title}" tədbirini silmək istəyirsiniz?`)) return
     try {
       await deleteEvent(evt.id)
+      window.dispatchEvent(new CustomEvent('mallDataUpdate'))
       router.refresh()
-    } catch (err: any) {
-      alert('Xəta: ' + (err.message || 'Error'))
+    } catch (err) {
+      alert('Xəta: ' + getErrorMessage(err, 'Error'))
     }
   }
 
@@ -61,9 +61,10 @@ export function EventsManager({
       }
       setIsModalOpen(false)
       setEditingEvent(null)
+      window.dispatchEvent(new CustomEvent('mallDataUpdate'))
       router.refresh()
-    } catch (err: any) {
-      setError(err.message || 'Xəta baş verdi.')
+    } catch (err) {
+      setError(getErrorMessage(err, 'Xəta baş verdi.'))
     } finally {
       setIsSubmitting(false)
     }
@@ -71,17 +72,22 @@ export function EventsManager({
 
   return (
     <div className="space-y-6">
-      {/* Top Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-6 rounded-3xl border border-slate-200/80 shadow-xs">
         <div>
           <div className="flex items-center gap-2 mb-1">
             <span className="text-xs font-bold uppercase tracking-wider text-blue-600 bg-blue-50 px-2 py-0.5 rounded border border-blue-100">
               Tədbirlər və Aksiyalar
             </span>
-            <span className="text-xs text-slate-400 font-medium">Toplam {initialEvents.length} tədbir</span>
+            <span className="text-xs text-slate-400 font-medium">
+              Toplam {initialEvents.length} tədbir
+            </span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">Mall Tədbirləri</h1>
-          <p className="text-xs sm:text-sm text-slate-500 mt-0.5">Xüsusi konsertlər, moda nümayişləri, endirim kampaniyaları və tədbirlər.</p>
+          <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+            Mall Tədbirləri
+          </h1>
+          <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
+            Xüsusi konsertlər, moda nümayişləri, endirim kampaniyaları və tədbirlər.
+          </p>
         </div>
 
         <button
@@ -92,7 +98,6 @@ export function EventsManager({
         </button>
       </div>
 
-      {/* Search Bar */}
       <div className="bg-white p-4 rounded-3xl border border-slate-200/80 shadow-xs">
         <div className="relative">
           <Search className="w-4 h-4 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2" />
@@ -100,26 +105,25 @@ export function EventsManager({
             type="text"
             placeholder="Tədbir adı, məkan və ya açar sözlə axtar..."
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={e => setSearch(e.target.value)}
             className="w-full bg-slate-50 border border-slate-200 rounded-2xl pl-11 pr-4 py-2 text-xs font-medium focus:outline-none focus:border-blue-500 focus:bg-white"
           />
         </div>
       </div>
 
-      {/* Events Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {filtered.map(evt => (
-          <div 
-            key={evt.id} 
+          <div
+            key={evt.id}
             className="bg-white rounded-3xl border border-slate-200/80 shadow-xs overflow-hidden flex flex-col group hover:shadow-lg transition-all"
           >
-            {/* Cover Image */}
             <div className="relative h-48 w-full bg-slate-100 overflow-hidden">
               {evt.image ? (
-                <img 
-                  src={evt.image} 
-                  alt={evt.title} 
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" 
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={evt.image}
+                  alt={evt.title}
+                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                 />
               ) : (
                 <div className="w-full h-full flex items-center justify-center text-slate-300">
@@ -151,7 +155,6 @@ export function EventsManager({
               )}
             </div>
 
-            {/* Content */}
             <div className="p-5 flex-1 flex flex-col justify-between">
               <div>
                 <div className="flex items-center gap-1.5 text-blue-600 text-xs font-bold mb-1.5">
@@ -160,7 +163,7 @@ export function EventsManager({
                     {new Date(evt.date).toLocaleDateString('az-AZ', {
                       day: 'numeric',
                       month: 'long',
-                      year: 'numeric'
+                      year: 'numeric',
                     })}
                   </span>
                 </div>
@@ -185,7 +188,6 @@ export function EventsManager({
         ))}
       </div>
 
-      {/* Modal */}
       {isModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs overflow-y-auto">
           <div className="bg-white w-full max-w-lg rounded-3xl shadow-2xl border border-slate-100 overflow-hidden my-8 animate-in fade-in zoom-in-95 duration-200">
@@ -193,7 +195,10 @@ export function EventsManager({
               <h3 className="text-lg font-black text-slate-900">
                 {editingEvent ? 'Tədbiri Redaktə Et' : 'Yeni Tədbir Əlavə Et'}
               </h3>
-              <button onClick={() => setIsModalOpen(false)} className="p-2 text-slate-400 hover:text-slate-700 rounded-xl">
+              <button
+                onClick={() => setIsModalOpen(false)}
+                className="p-2 text-slate-400 hover:text-slate-700 rounded-xl"
+              >
                 <X className="w-5 h-5" />
               </button>
             </div>
@@ -206,7 +211,9 @@ export function EventsManager({
               )}
 
               <div className="space-y-1.5">
-                <label className="text-xs font-bold text-slate-700 uppercase">Tədbir Başlığı *</label>
+                <label className="text-xs font-bold text-slate-700 uppercase">
+                  Tədbir Başlığı *
+                </label>
                 <input
                   required
                   name="title"
@@ -218,7 +225,9 @@ export function EventsManager({
 
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-1.5">
-                  <label className="text-xs font-bold text-slate-700 uppercase">Tarix & Saat *</label>
+                  <label className="text-xs font-bold text-slate-700 uppercase">
+                    Tarix & Saat *
+                  </label>
                   <input
                     required
                     type="datetime-local"
@@ -243,7 +252,9 @@ export function EventsManager({
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-xs font-bold text-slate-700 uppercase">Məkan (Mall daxili) *</label>
+                <label className="text-xs font-bold text-slate-700 uppercase">
+                  Məkan (Mall daxili) *
+                </label>
                 <input
                   required
                   name="location"
@@ -253,18 +264,18 @@ export function EventsManager({
                 />
               </div>
 
-              <div className="space-y-1.5">
-                <label className="text-xs font-bold text-slate-700 uppercase">Cover Şəkil URL</label>
-                <input
-                  name="image"
-                  placeholder="https://images.unsplash.com/..."
-                  defaultValue={editingEvent?.image || ''}
-                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm font-medium focus:bg-white"
-                />
-              </div>
+              <ImageUploadInput
+                label="Cover Şəkil"
+                name="image"
+                defaultValue={editingEvent?.image || ''}
+                recommendedSize="Geniş (1200x600 px)"
+                aspectRatio="cover"
+              />
 
               <div className="space-y-1.5">
-                <label className="text-xs font-bold text-slate-700 uppercase">Təsvir və Təfərrüatlar *</label>
+                <label className="text-xs font-bold text-slate-700 uppercase">
+                  Təsvir və Təfərrüatlar *
+                </label>
                 <textarea
                   required
                   name="description"

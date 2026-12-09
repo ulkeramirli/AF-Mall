@@ -2,15 +2,12 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { Briefcase, Plus, Search, Edit3, Trash2, X, DollarSign, Calendar, CheckCircle } from 'lucide-react'
+import { Briefcase, Plus, Search, Edit3, Trash2, X } from 'lucide-react'
 import { addVacancy, updateVacancy, deleteVacancy } from '@/lib/actions'
+import { getErrorMessage } from '@/lib/helpers'
 import { Vacancy } from '@/types'
 
-export function VacanciesManager({
-  initialVacancies
-}: {
-  initialVacancies: Vacancy[];
-}) {
+export function VacanciesManager({ initialVacancies }: { initialVacancies: Vacancy[] }) {
   const router = useRouter()
   const [search, setSearch] = useState('')
   const [statusFilter, setStatusFilter] = useState<'all' | 'Active' | 'Closed'>('all')
@@ -20,9 +17,11 @@ export function VacanciesManager({
   const [error, setError] = useState<string | null>(null)
 
   const filtered = initialVacancies.filter(v => {
-    const matchSearch = v.position.toLowerCase().includes(search.toLowerCase()) ||
-      v.storeName.toLowerCase().includes(search.toLowerCase()) ||
-      v.type.toLowerCase().includes(search.toLowerCase())
+    const q = search.toLowerCase()
+    const matchSearch =
+      v.position.toLowerCase().includes(q) ||
+      v.storeName.toLowerCase().includes(q) ||
+      v.type.toLowerCase().includes(q)
     const matchStatus = statusFilter === 'all' || v.status === statusFilter
     return matchSearch && matchStatus
   })
@@ -45,9 +44,10 @@ export function VacanciesManager({
     if (!confirm(`"${vac.position}" vakansiyasını silmək istəyirsiniz?`)) return
     try {
       await deleteVacancy(vac.id)
+      window.dispatchEvent(new CustomEvent('mallDataUpdate'))
       router.refresh()
-    } catch (err: any) {
-      alert('Xəta: ' + (err.message || 'Error'))
+    } catch (err) {
+      alert('Xəta: ' + getErrorMessage(err, 'Error'))
     }
   }
 
@@ -66,9 +66,10 @@ export function VacanciesManager({
       }
       setIsModalOpen(false)
       setEditingVacancy(null)
+      window.dispatchEvent(new CustomEvent('mallDataUpdate'))
       router.refresh()
-    } catch (err: any) {
-      setError(err.message || 'Xəta baş verdi.')
+    } catch (err) {
+      setError(getErrorMessage(err, 'Xəta baş verdi.'))
     } finally {
       setIsSubmitting(false)
     }
@@ -76,17 +77,22 @@ export function VacanciesManager({
 
   return (
     <div className="space-y-6">
-      {/* Top Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-6 rounded-3xl border border-slate-200/80 shadow-xs">
         <div>
           <div className="flex items-center gap-2 mb-1">
             <span className="text-xs font-bold uppercase tracking-wider text-purple-600 bg-purple-50 px-2 py-0.5 rounded border border-purple-100">
               Karyera
             </span>
-            <span className="text-xs text-slate-400 font-medium">{activeCount} Aktiv Vakansiya</span>
+            <span className="text-xs text-slate-400 font-medium">
+              {activeCount} Aktiv Vakansiya
+            </span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">Mall Vakansiyaları</h1>
-          <p className="text-xs sm:text-sm text-slate-500 mt-0.5">Mağazaların və Mall administrasiyasının iş elanlarını idarə edin.</p>
+          <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+            Mall Vakansiyaları
+          </h1>
+          <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
+            Mağazaların və Mall administrasiyasının iş elanlarını idarə edin.
+          </p>
         </div>
 
         <button
@@ -97,24 +103,29 @@ export function VacanciesManager({
         </button>
       </div>
 
-      {/* Filter Tabs & Search */}
       <div className="bg-white p-4 rounded-3xl border border-slate-200/80 shadow-xs flex flex-col sm:flex-row items-center justify-between gap-4">
         <div className="flex items-center gap-2 p-1 bg-slate-100 rounded-2xl w-full sm:w-auto">
           <button
             onClick={() => setStatusFilter('all')}
-            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${statusFilter === 'all' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600'}`}
+            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
+              statusFilter === 'all' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600'
+            }`}
           >
             Hamısı ({initialVacancies.length})
           </button>
           <button
             onClick={() => setStatusFilter('Active')}
-            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${statusFilter === 'Active' ? 'bg-purple-600 text-white shadow-xs' : 'text-slate-600'}`}
+            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
+              statusFilter === 'Active' ? 'bg-purple-600 text-white shadow-xs' : 'text-slate-600'
+            }`}
           >
             Aktiv ({activeCount})
           </button>
           <button
             onClick={() => setStatusFilter('Closed')}
-            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${statusFilter === 'Closed' ? 'bg-slate-700 text-white shadow-xs' : 'text-slate-600'}`}
+            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
+              statusFilter === 'Closed' ? 'bg-slate-700 text-white shadow-xs' : 'text-slate-600'
+            }`}
           >
             Bağlanmış
           </button>
@@ -126,13 +137,12 @@ export function VacanciesManager({
             type="text"
             placeholder="Vəzifə və ya şirkət axtar..."
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={e => setSearch(e.target.value)}
             className="w-full bg-slate-50 border border-slate-200 rounded-2xl pl-11 pr-4 py-2 text-xs font-medium focus:outline-none focus:border-purple-500 focus:bg-white"
           />
         </div>
       </div>
 
-      {/* Table */}
       <div className="bg-white rounded-3xl border border-slate-200/80 shadow-xs overflow-hidden">
         {filtered.length === 0 ? (
           <div className="text-center py-16 text-slate-400">
@@ -164,7 +174,9 @@ export function VacanciesManager({
                           <p className="font-extrabold text-slate-900 group-hover:text-purple-600 transition-colors">
                             {vac.position}
                           </p>
-                          <p className="text-xs text-slate-400 line-clamp-1 max-w-xs">{vac.description || 'Təsvir yoxdur'}</p>
+                          <p className="text-xs text-slate-400 line-clamp-1 max-w-xs">
+                            {vac.description || 'Təsvir yoxdur'}
+                          </p>
                         </div>
                       </div>
                     </td>
@@ -176,15 +188,27 @@ export function VacanciesManager({
                         <span className="bg-slate-100 text-slate-700 px-2 py-0.5 rounded text-xs font-semibold">
                           {vac.type}
                         </span>
-                        {vac.salary && <p className="text-xs font-mono text-emerald-600 font-bold">{vac.salary}</p>}
+                        {vac.salary && (
+                          <p className="text-xs font-mono text-emerald-600 font-bold">
+                            {vac.salary}
+                          </p>
+                        )}
                       </div>
                     </td>
 
                     <td className="p-5">
-                      <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold ${
-                        vac.status === 'Active' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-slate-100 text-slate-500'
-                      }`}>
-                        <span className={`w-1.5 h-1.5 rounded-full ${vac.status === 'Active' ? 'bg-emerald-500 animate-pulse' : 'bg-slate-400'}`} />
+                      <span
+                        className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold ${
+                          vac.status === 'Active'
+                            ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                            : 'bg-slate-100 text-slate-500'
+                        }`}
+                      >
+                        <span
+                          className={`w-1.5 h-1.5 rounded-full ${
+                            vac.status === 'Active' ? 'bg-emerald-500 animate-pulse' : 'bg-slate-400'
+                          }`}
+                        />
                         {vac.status === 'Active' ? 'Aktiv' : 'Bağlı'}
                       </span>
                     </td>
@@ -217,7 +241,6 @@ export function VacanciesManager({
         )}
       </div>
 
-      {/* Modal */}
       {isModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
           <div className="bg-white w-full max-w-xl max-h-[90vh] flex flex-col rounded-3xl shadow-2xl border border-slate-100 overflow-hidden animate-in fade-in zoom-in-95 duration-200">
@@ -225,12 +248,18 @@ export function VacanciesManager({
               <h3 className="text-lg font-black text-slate-900">
                 {editingVacancy ? 'Vakansiyanı Redaktə Et' : 'Yeni Vakansiya Elan Et'}
               </h3>
-              <button onClick={() => setIsModalOpen(false)} className="p-2 text-slate-400 hover:text-slate-700 rounded-xl">
+              <button
+                onClick={() => setIsModalOpen(false)}
+                className="p-2 text-slate-400 hover:text-slate-700 rounded-xl"
+              >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            <form onSubmit={handleSubmit} className="p-6 space-y-4 overflow-y-auto custom-scrollbar flex-1">
+            <form
+              onSubmit={handleSubmit}
+              className="p-6 space-y-4 overflow-y-auto custom-scrollbar flex-1"
+            >
               {error && (
                 <div className="p-3 rounded-xl bg-red-50 text-red-700 text-xs font-semibold">
                   {error}
@@ -250,7 +279,9 @@ export function VacanciesManager({
 
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-1.5">
-                  <label className="text-xs font-bold text-slate-700 uppercase">Mağaza / Şirkət Adı *</label>
+                  <label className="text-xs font-bold text-slate-700 uppercase">
+                    Mağaza / Şirkət Adı *
+                  </label>
                   <input
                     required
                     name="storeName"
@@ -261,7 +292,9 @@ export function VacanciesManager({
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="text-xs font-bold text-slate-700 uppercase">Şöbə / Departament</label>
+                  <label className="text-xs font-bold text-slate-700 uppercase">
+                    Şöbə / Departament
+                  </label>
                   <input
                     name="department"
                     placeholder="Məs: Satış, Mühafizə, Texniki"
@@ -310,7 +343,9 @@ export function VacanciesManager({
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-xs font-bold text-slate-700 uppercase">Əmək Haqqı (Maaş)</label>
+                <label className="text-xs font-bold text-slate-700 uppercase">
+                  Əmək Haqqı (Maaş)
+                </label>
                 <input
                   name="salary"
                   placeholder="Məs: 700 - 900 AZN və ya Razılaşma yolu ilə"
@@ -320,7 +355,9 @@ export function VacanciesManager({
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-xs font-bold text-slate-700 uppercase">İş Haqqında Məlumat</label>
+                <label className="text-xs font-bold text-slate-700 uppercase">
+                  İş Haqqında Məlumat
+                </label>
                 <textarea
                   name="description"
                   rows={2}
@@ -331,7 +368,9 @@ export function VacanciesManager({
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-xs font-bold text-slate-700 uppercase">Öhdəliklər (Hər sətrə bir bənd)</label>
+                <label className="text-xs font-bold text-slate-700 uppercase">
+                  Öhdəliklər (Hər sətrə bir bənd)
+                </label>
                 <textarea
                   name="responsibilities"
                   rows={3}
@@ -342,7 +381,9 @@ export function VacanciesManager({
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-xs font-bold text-slate-700 uppercase">Tələblər (Hər sətrə bir bənd)</label>
+                <label className="text-xs font-bold text-slate-700 uppercase">
+                  Tələblər (Hər sətrə bir bənd)
+                </label>
                 <textarea
                   name="requirements"
                   rows={3}

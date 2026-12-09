@@ -2,28 +2,29 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { Building, Plus, Search, Edit3, Trash2, X, DollarSign, Layers, CheckCircle2 } from 'lucide-react'
+import { Building, Plus, Search, Edit3, Trash2, X } from 'lucide-react'
 import { addPremise, updatePremise, deletePremise } from '@/lib/actions'
+import { getErrorMessage } from '@/lib/helpers'
 import { Premise } from '@/types'
 
-export function PremisesManager({
-  initialPremises
-}: {
-  initialPremises: Premise[];
-}) {
+export function PremisesManager({ initialPremises }: { initialPremises: Premise[] }) {
   const router = useRouter()
   const [search, setSearch] = useState('')
-  const [statusFilter, setStatusFilter] = useState<'all' | 'Available' | 'Rented' | 'Reserved'>('all')
+  const [statusFilter, setStatusFilter] = useState<'all' | 'Available' | 'Rented' | 'Reserved'>(
+    'all'
+  )
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [editingPremise, setEditingPremise] = useState<Premise | null>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
   const filtered = initialPremises.filter(p => {
-    const matchSearch = p.id.toLowerCase().includes(search.toLowerCase()) ||
-      (p.tenant && p.tenant.toLowerCase().includes(search.toLowerCase())) ||
-      p.type.toLowerCase().includes(search.toLowerCase()) ||
-      p.area.toLowerCase().includes(search.toLowerCase())
+    const q = search.toLowerCase()
+    const matchSearch =
+      p.id.toLowerCase().includes(q) ||
+      (p.tenant && p.tenant.toLowerCase().includes(q)) ||
+      p.type.toLowerCase().includes(q) ||
+      p.area.toLowerCase().includes(q)
     const matchStatus = statusFilter === 'all' || p.status === statusFilter
     return matchSearch && matchStatus
   })
@@ -47,9 +48,10 @@ export function PremisesManager({
     if (!confirm(`"${premise.id}" sahəsini silmək istədiyinizdən əminsiniz?`)) return
     try {
       await deletePremise(premise.id)
+      window.dispatchEvent(new CustomEvent('mallDataUpdate'))
       router.refresh()
-    } catch (err: any) {
-      alert('Xəta: ' + (err.message || 'Error'))
+    } catch (err) {
+      alert('Xəta: ' + getErrorMessage(err, 'Error'))
     }
   }
 
@@ -68,9 +70,10 @@ export function PremisesManager({
       }
       setIsModalOpen(false)
       setEditingPremise(null)
+      window.dispatchEvent(new CustomEvent('mallDataUpdate'))
       router.refresh()
-    } catch (err: any) {
-      setError(err.message || 'Xəta baş verdi.')
+    } catch (err) {
+      setError(getErrorMessage(err, 'Xəta baş verdi.'))
     } finally {
       setIsSubmitting(false)
     }
@@ -78,7 +81,6 @@ export function PremisesManager({
 
   return (
     <div className="space-y-6">
-      {/* Top Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-6 rounded-3xl border border-slate-200/80 shadow-xs">
         <div>
           <div className="flex items-center gap-2 mb-1">
@@ -89,8 +91,12 @@ export function PremisesManager({
               {availableCount} Boş / {initialPremises.length} Toplam Sahə
             </span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">Mall Sahələri və İcarə</h1>
-          <p className="text-xs sm:text-sm text-slate-500 mt-0.5">Mall daxilindəki mağaza və ofis sahələrinin icarə statusunu idarə edin.</p>
+          <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+            Mall Sahələri və İcarə
+          </h1>
+          <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
+            Mall daxilindəki mağaza və ofis sahələrinin icarə statusunu idarə edin.
+          </p>
         </div>
 
         <button
@@ -101,44 +107,52 @@ export function PremisesManager({
         </button>
       </div>
 
-      {/* Filter Tabs & Search */}
       <div className="bg-white p-4 sm:p-5 rounded-3xl border border-slate-200/80 shadow-xs flex flex-col md:flex-row items-center justify-between gap-4">
-        {/* Status Tabs */}
         <div className="flex items-center gap-2 p-1 bg-slate-100 rounded-2xl w-full md:w-auto">
           <button
             onClick={() => setStatusFilter('all')}
-            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${statusFilter === 'all' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600 hover:text-slate-900'}`}
+            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
+              statusFilter === 'all'
+                ? 'bg-white text-slate-900 shadow-xs'
+                : 'text-slate-600 hover:text-slate-900'
+            }`}
           >
             Hamısı ({initialPremises.length})
           </button>
           <button
             onClick={() => setStatusFilter('Available')}
-            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${statusFilter === 'Available' ? 'bg-emerald-600 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'}`}
+            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
+              statusFilter === 'Available'
+                ? 'bg-emerald-600 text-white shadow-xs'
+                : 'text-slate-600 hover:text-slate-900'
+            }`}
           >
             Boş Sahələr ({availableCount})
           </button>
           <button
             onClick={() => setStatusFilter('Rented')}
-            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${statusFilter === 'Rented' ? 'bg-amber-600 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'}`}
+            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
+              statusFilter === 'Rented'
+                ? 'bg-amber-600 text-white shadow-xs'
+                : 'text-slate-600 hover:text-slate-900'
+            }`}
           >
             İcarədə ({rentedCount})
           </button>
         </div>
 
-        {/* Search */}
         <div className="relative w-full md:w-72">
           <Search className="w-4 h-4 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             placeholder="ID, icarədar və ya tip axtar..."
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={e => setSearch(e.target.value)}
             className="w-full bg-slate-50 border border-slate-200 rounded-2xl pl-11 pr-4 py-2 text-xs font-medium focus:outline-none focus:border-amber-500 focus:bg-white"
           />
         </div>
       </div>
 
-      {/* Premises Grid / Table */}
       <div className="bg-white rounded-3xl border border-slate-200/80 shadow-xs overflow-hidden">
         {filtered.length === 0 ? (
           <div className="text-center py-16 px-4 text-slate-400">
@@ -165,6 +179,7 @@ export function PremisesManager({
                       <div className="flex items-center gap-3">
                         <div className="w-12 h-12 rounded-2xl bg-slate-100 border border-slate-200 overflow-hidden shrink-0">
                           {p.images && p.images[0] ? (
+                            // eslint-disable-next-line @next/next/no-img-element
                             <img src={p.images[0]} alt={p.id} className="w-full h-full object-cover" />
                           ) : (
                             <Building className="w-6 h-6 m-auto text-slate-400 mt-3" />
@@ -192,18 +207,30 @@ export function PremisesManager({
 
                     <td className="p-5">
                       <div className="space-y-1">
-                        <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold ${
-                          p.status === 'Available'
-                            ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                        <span
+                          className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold ${
+                            p.status === 'Available'
+                              ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                              : p.status === 'Rented'
+                                ? 'bg-amber-50 text-amber-700 border border-amber-200'
+                                : 'bg-blue-50 text-blue-700 border border-blue-200'
+                          }`}
+                        >
+                          <span
+                            className={`w-1.5 h-1.5 rounded-full ${
+                              p.status === 'Available' ? 'bg-emerald-500' : 'bg-amber-500'
+                            }`}
+                          />
+                          {p.status === 'Available'
+                            ? 'Boş / Mümkündür'
                             : p.status === 'Rented'
-                            ? 'bg-amber-50 text-amber-700 border border-amber-200'
-                            : 'bg-blue-50 text-blue-700 border border-blue-200'
-                        }`}>
-                          <span className={`w-1.5 h-1.5 rounded-full ${p.status === 'Available' ? 'bg-emerald-500' : 'bg-amber-500'}`} />
-                          {p.status === 'Available' ? 'Boş / Mümkündür' : p.status === 'Rented' ? 'İcarəyə Verilib' : p.status}
+                              ? 'İcarəyə Verilib'
+                              : p.status}
                         </span>
                         {p.tenant && (
-                          <p className="text-xs font-semibold text-slate-800">İcarədar: {p.tenant}</p>
+                          <p className="text-xs font-semibold text-slate-800">
+                            İcarədar: {p.tenant}
+                          </p>
                         )}
                       </div>
                     </td>
@@ -238,15 +265,19 @@ export function PremisesManager({
         )}
       </div>
 
-      {/* Modal */}
       {isModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs overflow-y-auto">
           <div className="bg-white w-full max-w-xl rounded-3xl shadow-2xl border border-slate-100 overflow-hidden my-8 animate-in fade-in zoom-in-95 duration-200">
             <div className="px-6 py-5 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
               <h3 className="text-lg font-black text-slate-900">
-                {editingPremise ? `Sahəni Redaktə Et (${editingPremise.id})` : 'Yeni Sahə Əlavə Et'}
+                {editingPremise
+                  ? `Sahəni Redaktə Et (${editingPremise.id})`
+                  : 'Yeni Sahə Əlavə Et'}
               </h3>
-              <button onClick={() => setIsModalOpen(false)} className="p-2 text-slate-400 hover:text-slate-700 rounded-xl">
+              <button
+                onClick={() => setIsModalOpen(false)}
+                className="p-2 text-slate-400 hover:text-slate-700 rounded-xl"
+              >
                 <X className="w-5 h-5" />
               </button>
             </div>
@@ -260,7 +291,9 @@ export function PremisesManager({
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-1.5">
-                  <label className="text-xs font-bold text-slate-700 uppercase">Sahə Kodu / ID *</label>
+                  <label className="text-xs font-bold text-slate-700 uppercase">
+                    Sahə Kodu / ID *
+                  </label>
                   <input
                     required
                     name="id"
@@ -283,7 +316,9 @@ export function PremisesManager({
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="text-xs font-bold text-slate-700 uppercase">Sahə (Ölçü) *</label>
+                  <label className="text-xs font-bold text-slate-700 uppercase">
+                    Sahə (Ölçü) *
+                  </label>
                   <input
                     required
                     name="area"
@@ -294,7 +329,9 @@ export function PremisesManager({
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="text-xs font-bold text-slate-700 uppercase">Obyekt Tipi *</label>
+                  <label className="text-xs font-bold text-slate-700 uppercase">
+                    Obyekt Tipi *
+                  </label>
                   <select
                     required
                     name="type"
@@ -323,7 +360,9 @@ export function PremisesManager({
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="text-xs font-bold text-slate-700 uppercase">İcarədar Şirkət (əgər icarədədirsə)</label>
+                  <label className="text-xs font-bold text-slate-700 uppercase">
+                    İcarədar Şirkət (əgər icarədədirsə)
+                  </label>
                   <input
                     name="tenant"
                     placeholder="Məsələn: Zara, Starbucks..."
@@ -334,7 +373,9 @@ export function PremisesManager({
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-xs font-bold text-slate-700 uppercase">Aylıq Qiymət *</label>
+                <label className="text-xs font-bold text-slate-700 uppercase">
+                  Aylıq Qiymət *
+                </label>
                 <input
                   required
                   name="price"
@@ -345,7 +386,9 @@ export function PremisesManager({
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-xs font-bold text-slate-700 uppercase">Şəkil URL-ləri (vergüllə ayırın)</label>
+                <label className="text-xs font-bold text-slate-700 uppercase">
+                  Şəkil URL-ləri (vergüllə ayırın)
+                </label>
                 <input
                   name="images"
                   placeholder="https://...1.jpg, https://...2.jpg"
@@ -355,7 +398,9 @@ export function PremisesManager({
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-xs font-bold text-slate-700 uppercase">Təsvir / Xüsusiyyətlər</label>
+                <label className="text-xs font-bold text-slate-700 uppercase">
+                  Təsvir / Xüsusiyyətlər
+                </label>
                 <textarea
                   name="description"
                   rows={2}

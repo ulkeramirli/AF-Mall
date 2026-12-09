@@ -1,87 +1,76 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react'
 
-export type WeatherState = 'sunny' | 'cloudy' | 'rainy' | 'snowy' | 'windy';
+export type WeatherState = 'sunny' | 'cloudy' | 'rainy' | 'snowy' | 'windy'
 
 export interface WeatherInfo {
-  weather: WeatherState;
-  temperature: number | null;
-  windspeed: number | null;
-  winddirection: number | null;
-  isWindy: boolean;
-  isAutumn: boolean;
-  season: 'spring' | 'summer' | 'autumn' | 'winter';
-  loading: boolean;
+  weather: WeatherState
+  temperature: number | null
+  windspeed: number | null
+  winddirection: number | null
+  isWindy: boolean
+  isAutumn: boolean
+  season: 'spring' | 'summer' | 'autumn' | 'winter'
+  loading: boolean
+}
+
+function resolveSeason(month: number): WeatherInfo['season'] {
+  if (month >= 2 && month <= 4) return 'spring'
+  if (month >= 5 && month <= 7) return 'summer'
+  if (month >= 8 && month <= 10) return 'autumn'
+  return 'winter'
 }
 
 export function useWeather(): WeatherInfo {
-  const [weather, setWeather] = useState<WeatherState>('cloudy');
-  const [temperature, setTemperature] = useState<number | null>(null);
-  const [windspeed, setWindspeed] = useState<number | null>(null);
-  const [winddirection, setWinddirection] = useState<number | null>(null);
-  const [isWindy, setIsWindy] = useState(false);
-  const [loading, setLoading] = useState(true);
+  const [weather, setWeather] = useState<WeatherState>('cloudy')
+  const [temperature, setTemperature] = useState<number | null>(null)
+  const [windspeed, setWindspeed] = useState<number | null>(null)
+  const [winddirection, setWinddirection] = useState<number | null>(null)
+  const [isWindy, setIsWindy] = useState(false)
+  const [loading, setLoading] = useState(true)
 
-  const month = new Date().getMonth();
-  const season = (month >= 2 && month <= 4) ? 'spring'
-    : (month >= 5 && month <= 7) ? 'summer'
-    : (month >= 8 && month <= 10) ? 'autumn'
-    : 'winter';
-  const isAutumn = season === 'autumn';
+  const season = resolveSeason(new Date().getMonth())
+  const isAutumn = season === 'autumn'
 
   useEffect(() => {
-    async function fetchWeather() {
+    let active = true
+
+    async function load() {
       try {
-        // Fetch weather for Baku (latitude: 40.3777, longitude: 49.892)
-        const res = await fetch('https://api.open-meteo.com/v1/forecast?latitude=40.3777&longitude=49.892&current_weather=true');
-        const data = await res.json();
-        
-        if (data && data.current_weather) {
-          const code = data.current_weather.weathercode;
-          const temp = data.current_weather.temperature;
-          const speed = data.current_weather.windspeed;
-          const dir = data.current_weather.winddirection;
-          
-          setTemperature(typeof temp === 'number' ? temp : null);
-          setWindspeed(typeof speed === 'number' ? speed : null);
-          setWinddirection(typeof dir === 'number' ? dir : null);
+        const res = await fetch('/api/weather', { cache: 'no-store' })
+        if (!res.ok) return
+        const data = await res.json()
+        if (!active || !data) return
 
-          // Baku is known as the "City of Winds" (Küləklər şəhəri).
-          // Wind speeds >= 18 km/h represent a fresh breeze or windy condition.
-          const windy = typeof speed === 'number' && speed >= 18;
-          setIsWindy(windy);
+        const speed = typeof data.windspeed === 'number' ? data.windspeed : null
+        const windy = speed !== null && speed >= 18
 
-          // Map WMO codes & wind speed to states
-          if ((code >= 71 && code <= 77) || (code >= 85 && code <= 86)) {
-            setWeather('snowy');
-          } else if ((code >= 51 && code <= 67) || (code >= 95 && code <= 99)) {
-            setWeather('rainy');
-          } else if (windy) {
-            setWeather('windy');
-          } else if (code === 0 || code === 1) {
-            setWeather('sunny');
-          } else {
-            setWeather('cloudy');
-          }
-        }
-      } catch (error) {
-        console.warn("Failed to fetch weather (possibly blocked by adblocker):", error);
-        setWeather('cloudy');
+        setTemperature(typeof data.temperature === 'number' ? data.temperature : null)
+        setWindspeed(speed)
+        setWinddirection(typeof data.winddirection === 'number' ? data.winddirection : null)
+        setIsWindy(windy)
+        setWeather(data.weather || 'cloudy')
+      } catch (err) {
+        console.warn('Weather request failed:', err)
+        if (active) setWeather('cloudy')
       } finally {
-        setLoading(false);
+        if (active) setLoading(false)
       }
     }
 
-    fetchWeather();
-  }, []);
+    load()
+    return () => {
+      active = false
+    }
+  }, [])
 
-  return { 
-    weather, 
-    temperature, 
-    windspeed, 
-    winddirection, 
-    isWindy, 
-    isAutumn, 
-    season, 
-    loading 
-  };
+  return {
+    weather,
+    temperature,
+    windspeed,
+    winddirection,
+    isWindy,
+    isAutumn,
+    season,
+    loading,
+  }
 }

@@ -13,11 +13,12 @@ export default async function LeasingInquiriesPage() {
   const leasingInquiries = db.leasingInquiries || []
 
   const newCount = leasingInquiries.filter(i => i.status === 'New').length
-  const inProgressCount = leasingInquiries.filter(i => i.status === 'Contacted' || i.status === 'Under Review').length
+  const inProgressCount = leasingInquiries.filter(
+    i => i.status === 'Contacted' || i.status === 'Under Review'
+  ).length
 
   return (
     <div className="space-y-6">
-      {/* Page Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-6 rounded-3xl border border-slate-200/80 shadow-xs">
         <div>
           <div className="flex items-center gap-2 mb-1.5">
@@ -57,7 +58,6 @@ export default async function LeasingInquiriesPage() {
         </div>
       </div>
 
-      {/* Manager Component */}
       <LeasingInquiriesManager initialInquiries={leasingInquiries} />
     </div>
   )

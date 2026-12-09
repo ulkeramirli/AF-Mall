@@ -5,23 +5,24 @@ import {
   X, Check, Search, Filter, DollarSign, Award, ListChecks,
   Phone, MessageCircle, Mail, Send, Users, Sparkles, Star, CheckCircle2
 } from 'lucide-react'
-import { useLanguage } from '@/context/LanguageContext'
+import { useLanguage, type Language } from '@/context/LanguageContext'
 import { useTranslation } from '@/lib/i18n'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useState, useMemo } from 'react'
 import { useMallData } from '@/hooks/useMallData'
 import { submitJobApplication } from '@/lib/actions'
+import { getErrorMessage } from '@/lib/helpers'
+import { FestiveSparkles, ButtonSnow } from '@/components/ui/Snowfall'
 import { Vacancy } from '@/types'
 
-// HR & Application Contact Numbers
 const WHATSAPP_NUMBER = '994505553535'
 const HR_PHONE_1 = '+994 50 555 35 35'
 const HR_PHONE_2 = '+994 12 404 00 00'
 const HR_EMAIL = 'hr@afmall.az'
 
 const STATUS_BADGE: Record<string, string> = {
-  'Active': 'bg-emerald-100 text-emerald-700 border-emerald-200',
-  'Closed': 'bg-slate-100 text-slate-500 border-slate-200',
+  Active: 'bg-emerald-100 text-emerald-700 border-emerald-200',
+  Closed: 'bg-slate-100 text-slate-500 border-slate-200',
 }
 
 function getStatusLabel(status: string, isAz: boolean, isRu: boolean) {
@@ -30,9 +31,6 @@ function getStatusLabel(status: string, isAz: boolean, isRu: boolean) {
   return status
 }
 
-/* =========================================================================
-   APPLY MODAL COMPONENT (Dedicated popup with full form & contact fallbacks)
-========================================================================= */
 function ApplyModal({
   vacancy,
   onClose,
@@ -40,9 +38,9 @@ function ApplyModal({
 }: {
   vacancy: Vacancy
   onClose: () => void
-  lang: string
+  lang: Language
 }) {
-  const t = useTranslation(lang as any).vacanciesPage
+  const t = useTranslation(lang).vacanciesPage
   const [submitting, setSubmitting] = useState(false)
   const [success, setSuccess] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -61,8 +59,13 @@ function ApplyModal({
       fd.set('storeName', vacancy.storeName)
       await submitJobApplication(fd)
       setSuccess(true)
-    } catch (err: any) {
-      setError(err.message || (isAz ? 'Xəta baş verdi' : isRu ? 'Произошла ошибка' : 'An error occurred'))
+    } catch (err) {
+      setError(
+        getErrorMessage(
+          err,
+          isAz ? 'Xəta baş verdi' : isRu ? 'Произошла ошибка' : 'An error occurred'
+        )
+      )
     } finally {
       setSubmitting(false)
     }
@@ -275,21 +278,18 @@ function ApplyModal({
   )
 }
 
-/* =========================================================================
-   VACANCY DETAIL PANEL (Scrollable body, sticky header & footer, 2 phone numbers)
-========================================================================= */
 function VacancyDetailPanel({
   vacancy,
   onClose,
   lang,
-  onApply
+  onApply,
 }: {
   vacancy: Vacancy
   onClose: () => void
-  lang: string
+  lang: Language
   onApply: () => void
 }) {
-  const t = useTranslation(lang as any).vacanciesPage
+  const t = useTranslation(lang).vacanciesPage
   const isAz = lang === 'AZ'
   const isRu = lang === 'RU'
 
@@ -452,8 +452,9 @@ function VacancyDetailPanel({
         <div className="p-4 border-t border-slate-100 bg-slate-50/90 backdrop-blur-xs shrink-0">
           <button
             onClick={onApply}
-            className="w-full bg-slate-900 hover:bg-red-600 text-white font-bold py-3.5 rounded-2xl flex items-center justify-center gap-2 transition-all duration-300 shadow-lg hover:shadow-red-600/30 cursor-pointer"
+            className="relative w-full bg-slate-900 hover:bg-red-600 text-white font-bold py-3.5 rounded-2xl flex items-center justify-center gap-2 transition-all duration-300 shadow-lg hover:shadow-red-600/30 cursor-pointer"
           >
+            <ButtonSnow />
             <Briefcase className="w-5 h-5" />
             <span>{t.applyNow}</span>
           </button>
@@ -463,9 +464,6 @@ function VacancyDetailPanel({
   )
 }
 
-/* =========================================================================
-   MAIN VACANCIES PAGE
-========================================================================= */
 export default function VacanciesPage() {
   const { lang } = useLanguage()
   const t = useTranslation(lang).vacanciesPage
@@ -479,7 +477,10 @@ export default function VacanciesPage() {
   const [selectedVacancy, setSelectedVacancy] = useState<Vacancy | null>(null)
   const [applyModalVacancy, setApplyModalVacancy] = useState<Vacancy | null>(null)
 
-  const activeVacancies = vacancies.filter(v => v.status === 'Active')
+  const activeVacancies = useMemo(
+    () => vacancies.filter(v => v.status === 'Active'),
+    [vacancies]
+  )
 
   const types = useMemo(() => {
     const all = activeVacancies.map(v => v.type).filter(Boolean)
@@ -512,6 +513,7 @@ export default function VacanciesPage() {
       <section className="relative pt-32 pb-16 md:pt-40 md:pb-24 bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 text-white overflow-hidden">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(239,68,68,0.15),transparent_50%)] pointer-events-none" />
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_bottom_left,rgba(99,102,241,0.08),transparent_50%)] pointer-events-none" />
+        <FestiveSparkles />
 
         <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-7xl relative z-10">
           <motion.div
@@ -679,8 +681,9 @@ export default function VacanciesPage() {
                           e.stopPropagation()
                           setSelectedVacancy(vacancy)
                         }}
-                        className="flex items-center gap-2 bg-slate-900 group-hover:bg-red-600 text-white text-sm font-bold px-4 py-3 rounded-xl transition-all duration-300 shadow hover:shadow-red-600/30 cursor-pointer"
+                        className="relative flex items-center gap-2 bg-slate-900 group-hover:bg-red-600 text-white text-sm font-bold px-4 py-3 rounded-xl transition-all duration-300 shadow hover:shadow-red-600/30 cursor-pointer"
                       >
+                        <ButtonSnow />
                         <span>{t.details}</span>
                         <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
                       </button>

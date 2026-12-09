@@ -2,30 +2,28 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { 
-  Settings as SettingsIcon, 
-  Shield, 
-  Lock, 
-  Mail, 
-  Phone, 
-  MapPin, 
-  Clock, 
-  Megaphone, 
-  Download, 
-  CheckCircle2, 
+import {
+  Settings as SettingsIcon,
+  Shield,
+  Lock,
+  Mail,
+  Megaphone,
+  Download,
+  CheckCircle2,
   AlertTriangle,
-  User
+  User,
 } from 'lucide-react'
 import { updateMallSettings } from '@/lib/actions'
+import { getErrorMessage } from '@/lib/helpers'
 import { handleUpdateSecurity } from '@/app/login/actions'
 import { MallSettings, AdminUser } from '@/types'
 
 export function SettingsManager({
   mallInfo,
-  admin
+  admin,
 }: {
-  mallInfo: MallSettings;
-  admin: AdminUser;
+  mallInfo: MallSettings
+  admin: AdminUser
 }) {
   const router = useRouter()
   const [mallSaved, setMallSaved] = useState(false)
@@ -43,9 +41,10 @@ export function SettingsManager({
       await updateMallSettings(formData)
       setMallSaved(true)
       setTimeout(() => setMallSaved(false), 4000)
+      window.dispatchEvent(new CustomEvent('mallDataUpdate'))
       router.refresh()
-    } catch (err: any) {
-      alert('Xəta baş verdi: ' + (err.message || 'Error'))
+    } catch (err) {
+      alert('Xəta baş verdi: ' + getErrorMessage(err, 'Error'))
     } finally {
       setIsSubmittingMall(false)
     }
@@ -68,20 +67,15 @@ export function SettingsManager({
         e.currentTarget.reset()
         router.refresh()
       }
-    } catch (err: any) {
-      setSecurityError(err.message || 'Təhlükəsizlik yenilənməsi zamanı xəta.')
+    } catch (err) {
+      setSecurityError(getErrorMessage(err, 'Təhlükəsizlik yenilənməsi zamanı xəta.'))
     } finally {
       setIsSubmittingSec(false)
     }
   }
 
-  const handleDownloadBackup = () => {
-    window.open('/api/data', '_blank')
-  }
-
   return (
     <div className="space-y-8">
-      {/* Top Header */}
       <div className="bg-white p-6 rounded-3xl border border-slate-200/80 shadow-xs">
         <div className="flex items-center gap-2 mb-1">
           <span className="text-xs font-bold uppercase tracking-wider text-slate-600 bg-slate-100 px-2 py-0.5 rounded">
@@ -89,14 +83,15 @@ export function SettingsManager({
           </span>
           <span className="text-xs text-slate-400 font-medium">Sistem və Təhlükəsizlik</span>
         </div>
-        <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">Mall Tənzimləmələri</h1>
+        <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+          Mall Tənzimləmələri
+        </h1>
         <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
           Ticarət mərkəzinin əsas məlumatları, bildirişləri və admin təhlükəsizlik şifrəsini buradan yeniləyin.
         </p>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        {/* Mall General Info Form */}
         <div className="bg-white rounded-3xl border border-slate-200/80 shadow-xs p-6 sm:p-8 flex flex-col justify-between">
           <div>
             <div className="flex items-center gap-3 mb-6 pb-4 border-b border-slate-100">
@@ -105,7 +100,9 @@ export function SettingsManager({
               </div>
               <div>
                 <h2 className="text-lg font-black text-slate-900">Əsas Mall Məlumatları</h2>
-                <p className="text-xs text-slate-400">Public saytda görünən əlaqə və iş saatları</p>
+                <p className="text-xs text-slate-400">
+                  Public saytda görünən əlaqə və iş saatları
+                </p>
               </div>
             </div>
 
@@ -127,7 +124,9 @@ export function SettingsManager({
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-xs font-bold text-slate-700 uppercase">Şüar / Qısa Təsvir</label>
+                <label className="text-xs font-bold text-slate-700 uppercase">
+                  Şüar / Qısa Təsvir
+                </label>
                 <input
                   name="tagline"
                   defaultValue={mallInfo.tagline}
@@ -137,7 +136,9 @@ export function SettingsManager({
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-1.5">
-                  <label className="text-xs font-bold text-slate-700 uppercase">Əlaqə Telefonu</label>
+                  <label className="text-xs font-bold text-slate-700 uppercase">
+                    Əlaqə Telefonu
+                  </label>
                   <input
                     name="phone"
                     defaultValue={mallInfo.phone}
@@ -173,7 +174,6 @@ export function SettingsManager({
                 />
               </div>
 
-              {/* Announcement Banner */}
               <div className="pt-4 border-t border-slate-100 space-y-3">
                 <div className="flex items-center justify-between">
                   <label className="text-xs font-black text-slate-800 uppercase flex items-center gap-2">
@@ -188,7 +188,10 @@ export function SettingsManager({
                       defaultChecked={mallInfo.announcement?.enabled}
                       className="w-4 h-4 accent-red-600 rounded cursor-pointer"
                     />
-                    <label htmlFor="announcementEnabled" className="text-xs font-bold text-slate-700 cursor-pointer">
+                    <label
+                      htmlFor="announcementEnabled"
+                      className="text-xs font-bold text-slate-700 cursor-pointer"
+                    >
                       Aktiv olsun
                     </label>
                   </div>
@@ -214,7 +217,6 @@ export function SettingsManager({
           </div>
         </div>
 
-        {/* Admin Security & Password Change */}
         <div className="space-y-8">
           <div className="bg-white rounded-3xl border border-slate-200/80 shadow-xs p-6 sm:p-8">
             <div className="flex items-center gap-3 mb-6 pb-4 border-b border-slate-100">
@@ -222,7 +224,9 @@ export function SettingsManager({
                 <Shield className="w-5 h-5 text-red-500" />
               </div>
               <div>
-                <h2 className="text-lg font-black text-slate-900">Admin Təhlükəsizlik və Giriş</h2>
+                <h2 className="text-lg font-black text-slate-900">
+                  Admin Təhlükəsizlik və Giriş
+                </h2>
                 <p className="text-xs text-slate-400">Giriş emailini və şifrəsini dəyişdirin</p>
               </div>
             </div>
@@ -270,7 +274,9 @@ export function SettingsManager({
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-xs font-bold text-slate-700 uppercase">Yeni Şifrə (boş buraxa bilərsiniz)</label>
+                <label className="text-xs font-bold text-slate-700 uppercase">
+                  Yeni Şifrə (boş buraxa bilərsiniz)
+                </label>
                 <div className="relative">
                   <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
                   <input
@@ -296,7 +302,9 @@ export function SettingsManager({
                     className="w-full bg-red-50/40 border border-red-200 rounded-xl pl-10 pr-4 py-2.5 text-sm font-medium focus:bg-white focus:border-red-500"
                   />
                 </div>
-                <p className="text-[11px] text-slate-400">İlkin quraşdırılmış şifrə: <strong>password123</strong></p>
+                <p className="text-[11px] text-slate-400">
+                  İlkin quraşdırılmış şifrə: <strong>password123</strong>
+                </p>
               </div>
 
               <button
@@ -309,14 +317,15 @@ export function SettingsManager({
             </form>
           </div>
 
-          {/* Database Backup Tool */}
           <div className="bg-slate-900 text-white rounded-3xl p-6 shadow-xl border border-slate-800">
-            <h3 className="text-base font-extrabold mb-1">Baza Rezerv Nüsxəsi (JSON Backup)</h3>
+            <h3 className="text-base font-extrabold mb-1">
+              Baza Rezerv Nüsxəsi (JSON Backup)
+            </h3>
             <p className="text-xs text-slate-400 mb-4 leading-relaxed">
               Bütün mağazalar, kateqoriyalar və sahələrin ən son nüsxəsini JSON formatında baxın və ya yükləyin.
             </p>
             <button
-              onClick={handleDownloadBackup}
+              onClick={() => window.open('/api/data', '_blank')}
               className="inline-flex items-center gap-2 bg-white/10 hover:bg-white/20 text-white font-bold text-xs px-4 py-2.5 rounded-xl border border-white/10 transition-all cursor-pointer"
             >
               <Download className="w-4 h-4 text-emerald-400" />

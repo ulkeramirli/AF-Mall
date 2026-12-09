@@ -13,6 +13,8 @@ import Image from 'next/image'
 import { useState, useMemo } from 'react'
 import { useMallData } from '@/hooks/useMallData'
 import { submitLeasingInquiry } from '@/lib/actions'
+import { getErrorMessage } from '@/lib/helpers'
+import { FestiveSparkles, ButtonSnow } from '@/components/ui/Snowfall'
 import { Premise } from '@/types'
 
 const WHATSAPP_NUMBER = '994125550000'
@@ -56,9 +58,10 @@ function InquiryModal({ premise, onClose, lang }: {
       if (premise?.id) fd.set('premiseId', premise.id)
       await submitLeasingInquiry(fd)
       setSuccess(true)
-    } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : (isAz ? 'Xəta baş verdi' : isRu ? 'Ошибка' : 'An error occurred')
-      setError(message)
+    } catch (err) {
+      setError(
+        getErrorMessage(err, isAz ? 'Xəta baş verdi' : isRu ? 'Ошибка' : 'An error occurred')
+      )
     } finally {
       setSubmitting(false)
     }
@@ -213,7 +216,10 @@ export default function LeasingPage() {
   const [inquiryPremise, setInquiryPremise] = useState<Premise | null>(null)
   const [showInquiryModal, setShowInquiryModal] = useState(false)
 
-  const availablePremises = premises.filter(p => p.status === 'Available')
+  const availablePremises = useMemo(
+    () => premises.filter(p => p.status === 'Available'),
+    [premises]
+  )
 
   const floors = useMemo(() => Array.from(new Set(availablePremises.map(p => p.floor))).sort(), [availablePremises])
   const types = useMemo(() => Array.from(new Set(availablePremises.map(p => p.type))).sort(), [availablePremises])
@@ -271,6 +277,7 @@ export default function LeasingPage() {
         <div className="absolute -top-20 -right-20 w-96 h-96 bg-red-600/15 rounded-full blur-[120px] pointer-events-none" />
         <div className="absolute top-20 -left-20 w-72 h-72 bg-blue-600/10 rounded-full blur-[120px] pointer-events-none" />
         <div className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.03)_1px,transparent_1px)] bg-size-[48px_48px] pointer-events-none" />
+        <FestiveSparkles />
 
         <div className="relative z-10 container mx-auto px-6 md:px-12 max-w-5xl">
           <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7 }}>
@@ -553,8 +560,9 @@ export default function LeasingPage() {
                     <p className="text-sm text-slate-500 mb-6 max-w-xs mx-auto">{t.noPremisesDesc}</p>
                     <button
                       onClick={openGeneralInquiry}
-                      className="inline-flex items-center gap-2 bg-slate-900 hover:bg-red-600 text-white font-bold px-6 py-3 rounded-2xl transition-colors"
+                      className="relative inline-flex items-center gap-2 bg-slate-900 hover:bg-red-600 text-white font-bold px-6 py-3 rounded-2xl transition-colors"
                     >
+                      <ButtonSnow />
                       <Mail className="w-4 h-4" />
                       {isAz ? 'Gözləmə Siyahısı' : isRu ? 'Лист ожидания' : 'Waiting List'}
                     </button>
@@ -616,15 +624,17 @@ export default function LeasingPage() {
                       href={`https://wa.me/${WHATSAPP_NUMBER}?text=${whatsappLeasing}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="w-full flex items-center justify-center gap-2 bg-emerald-500 hover:bg-emerald-600 text-white font-bold py-3.5 rounded-2xl transition-colors shadow-lg shadow-emerald-600/30"
+                      className="relative w-full flex items-center justify-center gap-2 bg-emerald-500 hover:bg-emerald-600 text-white font-bold py-3.5 rounded-2xl transition-colors shadow-lg shadow-emerald-600/30"
                     >
+                      <ButtonSnow />
                       <MessageCircle className="w-5 h-5" />
                       {t.whatsappLeasing}
                     </a>
                     <button
                       onClick={openGeneralInquiry}
-                      className="w-full flex items-center justify-center gap-2 bg-red-600 hover:bg-red-700 text-white font-bold py-3.5 rounded-2xl transition-colors shadow-lg shadow-red-600/20"
+                      className="relative w-full flex items-center justify-center gap-2 bg-red-600 hover:bg-red-700 text-white font-bold py-3.5 rounded-2xl transition-colors shadow-lg shadow-red-600/20"
                     >
+                      <ButtonSnow />
                       <Send className="w-5 h-5" />
                       {t.sendInquiry}
                     </button>

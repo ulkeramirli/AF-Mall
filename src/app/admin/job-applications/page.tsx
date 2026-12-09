@@ -17,7 +17,6 @@ export default async function JobApplicationsPage() {
 
   return (
     <div className="space-y-6">
-      {/* Page Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-6 rounded-3xl border border-slate-200/80 shadow-xs">
         <div>
           <div className="flex items-center gap-2 mb-1.5">
@@ -57,7 +56,6 @@ export default async function JobApplicationsPage() {
         </div>
       </div>
 
-      {/* Manager Component */}
       <JobApplicationsManager initialApplications={jobApplications} />
     </div>
   )
